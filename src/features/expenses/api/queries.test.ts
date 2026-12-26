@@ -59,6 +59,9 @@ function db(user: string, overrides: Partial<Record<string, object>> = {}) {
       data: [{ debtor: ids.ana, creditor: ids.luis, amount: 15 }],
     },
     events: { data: { status: "published" } },
+    event_attendance: {
+      data: [{ user_id: ids.luis }, { user_id: "ex-miembro" }],
+    },
     ...overrides,
   };
   const fake = fakeSupabase((call: Call) => tables[call.table] ?? {});
@@ -79,6 +82,8 @@ describe("getExpenses", () => {
     expect(result.perPersonCents).toBe(1063);
     expect(result.myBalanceCents).toBe(-1500);
     expect(result.open).toBe(true);
+    // Solo quienes confirmaron y siguen en el grupo.
+    expect(result.attending).toEqual([ids.luis]);
     expect(result.members.map((m) => m.name)).toEqual(["Tú", "Luis", "Sofía"]);
     expect(result.balances).toEqual([
       { id: ids.luis, name: "Luis", cents: 1500 },

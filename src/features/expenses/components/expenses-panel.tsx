@@ -287,6 +287,7 @@ export async function ExpensesPanel({
                 eventId={eventId}
                 userId={data.userId}
                 members={data.members}
+                attending={data.attending}
               />
             </Card>
           )}
