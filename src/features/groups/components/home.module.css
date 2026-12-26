@@ -198,7 +198,7 @@
 }
 .segmented button[data-status="maybe"][aria-pressed="true"] {
   background: var(--color-warning);
-  color: #fff;
+  color: var(--on-primary-deep);
 }
 .segmented button[data-status="declined"][aria-pressed="true"] {
   background: var(--ink);
@@ -264,7 +264,7 @@
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--color-warning);
-  color: #fff;
+  color: var(--on-primary-deep);
   font-size: var(--text-xs);
   font-weight: var(--weight-bold);
 }

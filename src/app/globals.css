@@ -1096,6 +1096,10 @@ hr {
   margin: var(--space-1) 0 0;
 }
 @media (max-width: 850px) {
+  /* Al enfocar o desplazar, nada queda bajo la barra inferior y su botón. */
+  html:has(.app-shell) {
+    scroll-padding-bottom: calc(104px + env(safe-area-inset-bottom));
+  }
   .app-shell {
     --mobile-nav-offset: calc(76px + env(safe-area-inset-bottom));
   }

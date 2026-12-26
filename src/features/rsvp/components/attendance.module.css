@@ -49,7 +49,7 @@
 }
 .segmented button[data-status="maybe"][aria-pressed="true"] {
   background: var(--color-warning);
-  color: #fff;
+  color: var(--on-primary-deep);
 }
 .segmented button[data-status="declined"][aria-pressed="true"] {
   background: var(--ink);
