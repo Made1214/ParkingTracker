@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(12);
 
 -- Setup: Create event for settlement & idempotency testing
 insert into public.events (id, group_id, title, starts_at, ends_at, status, created_by)
@@ -67,14 +67,16 @@ select results_eq(
   'C pays A directly 15.00 to settle the 3-person chain'
 );
 
--- La transferencia sugerida de C a A no corresponde a cuotas mutuas.
+-- La transferencia de C a A no corresponde a cuotas mutuas: se registra aparte.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select throws_ok($$select public.settle_event_debt(
+select lives_ok($$select public.settle_event_debt(
   '90000000-0000-0000-0000-000000000041',
   '00000000-0000-0000-0000-000000000003',
   '00000000-0000-0000-0000-000000000001', 15)$$,
-  '22023', 'settlement amount does not match direct debt',
-  'a transitive settlement cannot change other members'' expense splits');
+  'a transitive settlement is recorded');
+select is((select count(*) from public.expense_splits s join public.expenses e on e.id = s.expense_id
+  where e.event_id = '90000000-0000-0000-0000-000000000041' and s.settled), 0::bigint,
+  'a transitive settlement does not change expense splits');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
 
 -- Test 2: API §6 Idempotency key on create_expense

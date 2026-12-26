@@ -19,7 +19,7 @@ Application code uses only the public key plus the user's JWT. Elevated operatio
 | `public.create_poll(uuid,text,text[],boolean,timestamptz)`             | Atomically create validated options for a member and an open event                | authenticated RPC               |
 | `public.cast_vote(uuid,uuid[])`                                        | Serialize replacement votes and enforce poll and event closure                    | authenticated RPC               |
 | `public.close_poll(uuid)`                                              | Serialize closure after checking creator or group admin                           | authenticated RPC               |
-| `public.settle_event_debt(uuid,uuid,uuid,numeric)`                     | Settle the verified direct amount for a pair after checking debtor/creditor/admin | authenticated RPC               |
+| `public.settle_event_debt(uuid,uuid,uuid,numeric)`                     | Settle the exact suggested amount for a pair after checking debtor/creditor/admin | authenticated RPC               |
 | `private.enforce_photo_quota()`                                        | Lock/increment a group's storage counter, reject over quota                       | trigger only                    |
 | `private.release_photo_quota()`                                        | Decrement storage usage after photo deletion                                      | trigger only                    |
 | `public.delete_group(uuid)`                                            | Delete a group and return its Cloudinary assets; verifies admin identity          | authenticated RPC               |

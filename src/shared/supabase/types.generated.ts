@@ -227,6 +227,69 @@ export type Database = {
           },
         ]
       }
+      event_settlements: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          creditor: string
+          debtor: string
+          event_id: string
+          group_id: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          creditor: string
+          debtor: string
+          event_id: string
+          group_id: string
+          id?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          creditor?: string
+          debtor?: string
+          event_id?: string
+          group_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_settlements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_settlements_creditor_fkey"
+            columns: ["creditor"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_settlements_debtor_fkey"
+            columns: ["debtor"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_settlements_event_id_group_id_fkey"
+            columns: ["event_id", "group_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id", "group_id"]
+          },
+        ]
+      }
       events: {
         Row: {
           cancel_reason: string | null

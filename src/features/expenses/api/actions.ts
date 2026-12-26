@@ -118,7 +118,7 @@ export async function settleDebt(
   if (error?.code === "22023")
     return {
       error:
-        "El importe ya cambió o incluye deudas de otras personas. Actualiza la salida para revisar los saldos.",
+        "El importe ya cambió. Actualiza la salida para revisar los saldos.",
     };
   if (error) return { error: expenseError(error.code, error.message) };
   revalidatePath(eventPath(ids.data.group_id, ids.data.event_id));

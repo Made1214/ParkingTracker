@@ -59,7 +59,7 @@ select throws_ok($$select public.settle_event_debt('90000000-0000-0000-0000-0000
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
 select throws_ok($$select public.settle_event_debt('90000000-0000-0000-0000-000000000031',
   '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002', 30)$$,
-  '22023', 'settlement amount does not match direct debt', 'a stale amount cannot settle the pair');
+  '22023', 'settlement amount does not match current debt', 'a stale amount cannot settle the pair');
 select is(public.settle_event_debt('90000000-0000-0000-0000-000000000031',
   '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002'), 2,
   'the creditor settles both directions of the pair');
