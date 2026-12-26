@@ -1,5 +1,7 @@
 # Parking Tracker
 
+[![CI](https://github.com/Made1214/ParkingTracker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Made1214/ParkingTracker/actions/workflows/ci.yml)
+
 A collaborative web platform for organizing group outings — planning,
 RSVPs, schedules, polls, shared expenses, photos, and stats. See the
 [PRD](docs/01-PRD-Parking-Tracker.md) for the full product spec.
@@ -122,7 +124,7 @@ the app.
   file, applied in order and never edited once applied.
 - **Environments**:
   - **Parking Tracker Prod** — inactive on 20 Nov 2026. Verify its migration history after resuming it and before promotion.
-  - **Parking Tracker Staging** — active, with migrations through `20261117003047_receipts_and_guests` on 20 Nov 2026. Its migration history already includes `020`, `022` and `023`. New audit migrations still need staging validation.
+  - **Parking Tracker Staging** — active, with every migration in the repo applied through `20261226190827_event_settlements` (checked on 26 Dec 2026). Its migration history already includes `020`, `022` and `023`.
   - **Local (Docker)** — `supabase start` runs every migration in
     `supabase/migrations/` + seed from a clean database; used to run the pgTAP suite below with
     correctly scoped roles (the Supabase-hosted MCP connection used for
@@ -154,7 +156,7 @@ contracts) is documented inline in the migration files themselves.
 
 ## RLS test suite
 
-[supabase/tests/](supabase/tests/) is a pgTAP suite (34 files, also run in
+[supabase/tests/](supabase/tests/) is a pgTAP suite (37 files, also run in
 CI on every pull request) proving the isolation model actually holds — not just that
 policies exist, but that a non-member gets zero rows, that the
 composite-FK tenant-integrity mechanism rejects a cross-group write RLS

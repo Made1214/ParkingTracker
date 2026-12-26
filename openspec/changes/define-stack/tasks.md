@@ -194,7 +194,7 @@ tables and the RPC convention established here (§4 SECURITY DEFINER rules, §3 
 - [x] Combine lint, typecheck, build, unit (Vitest), E2E (Playwright), and RLS/pgTAP jobs in one CI workflow, each a
   distinguishable step/job
 - [ ] All jobs block merge on failure (branch protection or required-status-check configuration)
-- [ ] Record the `strict_tdd` decision (enabled or not, with reasoning) now that all three runners are installed and
+- [x] Record the `strict_tdd` decision (enabled or not, with reasoning) now that all three runners are installed and
   green in CI — update `sdd-init` project context per proposal's risk item
 
 ### WU-12 — Vercel Cron keep-alive

@@ -62,19 +62,18 @@ Ninguno bloquea el lanzamiento.
 ## 5. Repositorio y documentación
 
 - Documento de responsables por módulo (define-stack PR 4).
-- Registrar la decisión `strict_tdd` en `openspec` (define-stack PR 11).
 - `CLAUDE.md` enlaza un plan de `.claude/plans/` que no está en el repositorio.
-- `README.md` cita 34 archivos pgTAP (son 37) y da Staging por detenido en `20261117003047`.
 - `docs/05-API` describe una API REST `/api/v1` que no existe en el código; conviene marcarla como contrato futuro.
-- `lenis` está en `package.json` y no se usa.
 - Dependabot: #75 (`supabase`), #76 (`lint-staged`) y #80 (menores y parches) abiertos.
 
 ### ClickUp
 
-Hay 61 tareas en _shipped_, 2 canceladas y 28 abiertas. De las abiertas:
+Hay 73 tareas en _shipped_, 2 canceladas y 16 abiertas:
 
-- **Hechas en el código, listas para revisar y cerrar (18):** E1.F1.T2, E1.F1.T3, E1.F2.T4, E1.F4.T2, E2.F3.T2, E4.F1.T4, E4.F2.T1, E4.F3.T3, E4.F4.T2, E5.F1.T1, E5.F1.T2, E7.F2.T2, E8.F1.T2, E8.F3.T2, E9.F2.T1, E10.F3.T2, define-stack PR 8, y E3.F2.T1 si se acepta la inicial en lugar de la imagen.
-- **Con trabajo pendiente (10):** E1.F3.T1, E1.F3.T2, E1.F3.T3, E10.F2.T1, E10.F2.T2, E10.F2.T3, E10.F3.T1, E10.F3.T3, define-stack PR 4 y PR 11.
+- **Hechas en la rama `claude/hopeful-lovelace-myogip`, se cierran al fusionarla (4, _in review_):** E8.F1.T2, E8.F3.T2, E9.F2.T1 y E10.F3.T2.
+- **Falta una decisión (2):** E3.F2.T1 (aceptar la inicial o mostrar la imagen del grupo a quien tiene el código) y define-stack PR 4 (responsables por módulo).
+- **Falta proteger `main` (3):** E1.F1.T3, E1.F3.T1 y define-stack PR 11.
+- **Dependen de servicios externos o de pruebas manuales (7):** E1.F3.T2, E1.F3.T3, E10.F2.T1, E10.F2.T2, E10.F2.T3, E10.F3.T1 y E10.F3.T3.
 
 ---
 
@@ -91,6 +90,7 @@ No son pendientes; conviene dejarlas anotadas en ClickUp para que nadie las reab
 | Paleta teal + Inter (E1.F4.T1) | Noche serena: lavanda, Manrope + Instrument Serif | `docs/design-system.md` |
 | React Hook Form en los formularios | Server actions con `useActionState` y Zod en el servidor | Patrón de Next.js App Router |
 | Gráfica con Recharts (E10.F1.T2) | Barras propias en CSS | Menos peso en el bundle |
+| "Te invitaron a {grupo}" al compartir el enlace (E10.F3.T2) | "Te invitaron a un grupo en Parking Tracker" | Quien lee la vista previa no tiene sesión y el nombre del grupo es privado |
 | 7 pestañas en la salida | 6: Info y Cronograma van juntas en Plan | Menos pestañas en móvil |
 
 ---
