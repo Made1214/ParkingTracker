@@ -63,9 +63,19 @@ jobs:
         run: pnpm exec supabase stop --no-backup
 
   e2e:
-    name: Pruebas E2E (Playwright)
+    name: Pruebas E2E (${{ matrix.project }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Un job por proyecto: cada uno con su base recién sembrada.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium, browser: chromium }
+          - { project: firefox, browser: firefox }
+          - { project: webkit, browser: webkit }
+          - { project: android, browser: chromium }
+          - { project: ios, browser: webkit }
     env:
       NEXT_PUBLIC_APP_URL: http://localhost:3000
     steps:
@@ -87,13 +97,13 @@ jobs:
           echo "NEXT_PUBLIC_SUPABASE_URL=$(grep '^API_URL=' supabase.env | cut -d= -f2- | tr -d '"')" >> "$GITHUB_ENV"
           echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(grep '^ANON_KEY=' supabase.env | cut -d= -f2- | tr -d '"')" >> "$GITHUB_ENV"
           rm supabase.env
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm build
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --project=${{ matrix.project }}
       - if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: |
             playwright-report/
             test-results/

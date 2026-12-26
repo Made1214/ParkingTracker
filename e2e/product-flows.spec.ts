@@ -1,16 +1,16 @@
 import { expect, test } from "@playwright/test";
-import { groupUrl, login, seed, upcomingEventPath } from "./helpers";
+import {
+  fillNewEvent,
+  groupUrl,
+  login,
+  seed,
+  upcomingEventPath,
+} from "./helpers";
 
 test("crea y elimina un borrador desde el detalle", async ({ page }) => {
   await login(page, seed.admin.email);
-  await page.goto(`${groupUrl}#nueva-salida`);
   const title = `Borrador ${Date.now()}`;
-  const date = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
-  await page.getByLabel("Inicio · hora de Panamá").fill(`${date}T09:00`);
-  await page.getByLabel("Fin · hora de Panamá").fill(`${date}T11:00`);
-  const titleInput = page.getByLabel("¿Qué van a hacer?");
-  await titleInput.fill(title);
-  await expect(titleInput).toHaveValue(title);
+  await fillNewEvent(page, title, 7);
   await page.getByRole("button", { name: "Guardar borrador" }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await page.getByText("Eliminar borrador", { exact: true }).click();

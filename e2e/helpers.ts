@@ -68,3 +68,26 @@ export function realtimeSubscribed(page: Page) {
     });
   });
 }
+
+/**
+ * Rellena el formulario de nueva salida. Lo escrito antes de que React tome el
+ * control se pierde, así que repite hasta que el estado refleja el inicio
+ * (`min` del fin).
+ */
+export async function fillNewEvent(page: Page, title: string, inDays: number) {
+  await page.goto(`${groupUrl}#nueva-salida`);
+  const date = new Date(Date.now() + inDays * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const start = page.getByLabel("Inicio · hora de Panamá");
+  const end = page.getByLabel("Fin · hora de Panamá");
+  await expect(async () => {
+    await start.fill("");
+    await start.fill(`${date}T09:00`);
+    await expect(end).toHaveAttribute("min", `${date}T09:00`, {
+      timeout: 1_000,
+    });
+  }).toPass();
+  await end.fill(`${date}T11:00`);
+  await page.getByLabel("¿Qué van a hacer?").fill(title);
+}
