@@ -71,3 +71,43 @@ test("crea y reclama una tarea, y permite editarla y eliminarla", async ({
     page.getByRole("heading", { name: `${title} editada` }),
   ).toHaveCount(0);
 });
+
+test("ordena las tareas vencidas, filtra las propias y cuenta las abiertas", async ({
+  page,
+}) => {
+  await login(page, seed.admin.email);
+  await fillNewEvent(page, `Tareas ${Date.now()}`, 95);
+  await page.getByRole("button", { name: "Publicar evento" }).click();
+  await page.waitForURL(/\/events\/[0-9a-f-]+/);
+  await page.goto(`${new URL(page.url()).pathname}?section=tareas`);
+  const form = page.getByRole("form", { name: "Añadir tarea" });
+  const titles = page
+    .getByRole("list", { name: "Tareas del evento" })
+    .getByRole("heading");
+  for (const { title, due, mine } of [
+    { title: "Hielo", due: "", mine: true },
+    { title: "Carbón", due: "2026-01-02T10:00", mine: false },
+  ]) {
+    await page.getByRole("button", { name: "Añadir tarea" }).click();
+    await form.getByLabel("¿Qué hace falta?").fill(title);
+    await form.getByLabel("Fecha límite (opcional)").fill(due);
+    if (mine)
+      await form
+        .getByLabel("Responsable")
+        .selectOption({ label: "Ana Torres (tú)" });
+    await form.getByRole("button", { name: "Añadir tarea" }).click();
+    await expect(form).toHaveCount(0);
+  }
+  await expect(titles).toHaveText(["Carbón", "Hielo"]);
+  const tab = page
+    .getByRole("navigation", { name: "Secciones de la salida" })
+    .getByRole("link", { name: /^Tareas/ });
+  await expect(tab).toContainText("2");
+
+  await page.getByRole("button", { name: "Completar: Carbón" }).click();
+  await expect(titles).toHaveText(["Hielo", "Carbón"]);
+  await expect(tab).toContainText("1");
+
+  await page.getByRole("button", { name: /^Mis tareas/ }).click();
+  await expect(titles).toHaveText(["Hielo"]);
+});

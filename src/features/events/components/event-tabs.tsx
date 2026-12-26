@@ -18,6 +18,7 @@ export function EventTabs({
   active,
   eventUrl,
   pollCount,
+  openTasks,
   eventId,
   userId,
 }: {
@@ -25,6 +26,7 @@ export function EventTabs({
   active: string;
   eventUrl: string;
   pollCount: number;
+  openTasks: number;
   eventId: string;
   /** Quien mira: sus propios comentarios no cuentan como no leídos. */
   userId: string;
@@ -201,6 +203,12 @@ export function EventTabs({
             {label}
             {value === "votaciones" && pollCount > 0 && (
               <span className={styles.tabCount}>{pollCount}</span>
+            )}
+            {value === "tareas" && openTasks > 0 && (
+              <span className={styles.tabCount}>
+                {openTasks}
+                <span className="sr-only"> por hacer</span>
+              </span>
             )}
             {value === "comentarios" && unread > 0 && (
               <span className={styles.tabCount}>

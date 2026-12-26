@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { requireUser } from "@/features/auth";
 
 export async function getTasks(groupId: string, eventId: string) {
@@ -33,8 +34,14 @@ export async function getTasks(groupId: string, eventId: string) {
   };
 }
 
-/** Progreso de tareas de una salida para el resumen del plan. */
-export async function getTaskProgress(groupId: string, eventId: string) {
+/**
+ * Progreso de tareas de una salida. Lo piden la pestaña y el resumen del plan;
+ * `cache` evita repetir la consulta en la misma petición.
+ */
+export const getTaskProgress = cache(async function getTaskProgress(
+  groupId: string,
+  eventId: string,
+) {
   const { supabase } = await requireUser();
   const { data, error } = await supabase
     .from("tasks")
@@ -46,4 +53,4 @@ export async function getTaskProgress(groupId: string, eventId: string) {
     done: data.filter((task) => task.status === "done").length,
     total: data.length,
   };
-}
+});

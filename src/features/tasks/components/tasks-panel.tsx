@@ -1,6 +1,6 @@
 import { createTask, updateTask } from "../api/actions";
 import { getTasks } from "../api/queries";
-import { isOverdue } from "../api/overdue";
+import { isOverdue, sortTasks } from "../api/overdue";
 import type React from "react";
 import { Card } from "@/shared/ui/card";
 import { initials, panamaInput } from "@/shared/lib/utils";
@@ -52,20 +52,22 @@ export async function TasksPanel({
         eventId={eventId}
         eventEndsAt={panamaInput(event.ends_at)}
         readOnly={readOnly}
-        tasks={tasks.map((task) => ({
-          id: task.id,
-          title: task.title,
-          status: task.status,
-          assigneeId: task.assignee_id,
-          dueAt: task.due_at,
-          overdue: isOverdue(task.due_at, task.status, now),
-          canEdit:
-            !readOnly &&
-            (isAdmin ||
-              task.created_by === user.id ||
-              task.assignee_id === user.id),
-          canEditDueAt: !readOnly && (isAdmin || task.created_by === user.id),
-        }))}
+        tasks={sortTasks(
+          tasks.map((task) => ({
+            id: task.id,
+            title: task.title,
+            status: task.status,
+            assigneeId: task.assignee_id,
+            dueAt: task.due_at,
+            overdue: isOverdue(task.due_at, task.status, now),
+            canEdit:
+              !readOnly &&
+              (isAdmin ||
+                task.created_by === user.id ||
+                task.assignee_id === user.id),
+            canEditDueAt: !readOnly && (isAdmin || task.created_by === user.id),
+          })),
+        )}
         members={members.map((member) => ({
           id: member.user_id,
           name: member.profiles?.display_name || "Miembro",
