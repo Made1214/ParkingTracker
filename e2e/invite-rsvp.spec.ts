@@ -8,7 +8,7 @@ test("enlace de invitación → unirse → confirmar asistencia", async ({
   const invite = `/join/${seed.inviteCode}`;
   await page.goto(invite);
   await page.waitForURL((url) => url.pathname === "/login");
-  const name = await register(page, invite);
+  await register(page, invite);
 
   // Antes de aceptar se ve a qué grupo se entra (E3.F2.T1), y nada obliga a
   // instalar la app (PWA, US-02).
@@ -34,7 +34,7 @@ test("enlace de invitación → unirse → confirmar asistencia", async ({
   await expect(
     page.getByRole("button", { name: "Voy", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText(name).first()).toBeVisible();
+  await expect(page.getByText("Tu respuesta: Voy.")).toBeVisible();
 });
 
 test("un código que no existe deja escribir otro", async ({ browser }) => {

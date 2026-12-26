@@ -95,6 +95,19 @@
       const reload = () => window.location.reload();
       document.getElementById("retry").addEventListener("click", reload);
       window.addEventListener("online", reload);
+      // Al volver la red, la primera petición aún puede fallar: se sigue
+      // probando con un archivo que el service worker no guarda.
+      setInterval(async () => {
+        if (!navigator.onLine) return;
+        try {
+          const probe = await fetch("/manifest.webmanifest", {
+            cache: "no-store",
+          });
+          if (probe.ok) reload();
+        } catch {
+          // Sigue sin conexión.
+        }
+      }, 3000);
     </script>
   </body>
 </html>

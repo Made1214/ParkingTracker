@@ -5,7 +5,7 @@
 // podría mostrar datos de un grupo a otra persona en un dispositivo compartido
 // tras cerrar sesión. Solo se guardan recursos públicos e idénticos para todos:
 // los estáticos con hash de Next y la pantalla sin conexión.
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `pt-static-${VERSION}`;
 const SHELL_CACHE = `pt-shell-${VERSION}`;
 const OFFLINE_URL = "/offline.html";

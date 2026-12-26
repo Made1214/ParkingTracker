@@ -1,3 +1,4 @@
+import { connect, createServer, type AddressInfo, type Socket } from "node:net";
 import { expect, type Browser, type Page } from "@playwright/test";
 
 /** Datos fijos de `supabase/seed.sql`. */
@@ -67,4 +68,70 @@ export function realtimeSubscribed(page: Page) {
       });
     });
   });
+}
+
+/**
+ * Rellena el formulario de nueva salida. Lo escrito antes de que React tome el
+ * control se pierde, así que repite hasta que el estado refleja el inicio
+ * (`min` del fin).
+ */
+export async function fillNewEvent(page: Page, title: string, inDays: number) {
+  await page.goto(`${groupUrl}#nueva-salida`);
+  const date = new Date(Date.now() + inDays * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const start = page.getByLabel("Inicio · hora de Panamá");
+  const end = page.getByLabel("Fin · hora de Panamá");
+  await expect(async () => {
+    await start.fill("");
+    await start.fill(`${date}T09:00`);
+    await expect(end).toHaveAttribute("min", `${date}T09:00`, {
+      timeout: 1_000,
+    });
+  }).toPass();
+  await end.fill(`${date}T11:00`);
+  await page.getByLabel("¿Qué van a hacer?").fill(title);
+}
+
+/**
+ * Túnel TCP hacia la app que se puede cortar. `context.setOffline` no alcanza
+ * en Firefox a las peticiones del service worker; cerrar el túnel deja sin red
+ * a cualquier navegador. Las cookies de localhost valen en todos los puertos.
+ */
+export async function openTunnel(target: string) {
+  const { hostname, port } = new URL(target);
+  const sockets = new Set<Socket>();
+  const track = (socket: Socket) => {
+    sockets.add(socket);
+    socket.on("close", () => sockets.delete(socket));
+    socket.on("error", () => socket.destroy());
+  };
+  const server = createServer((client) => {
+    const upstream = connect(Number(port || 80), hostname);
+    track(client);
+    track(upstream);
+    client.on("close", () => upstream.destroy());
+    upstream.on("close", () => client.destroy());
+    client.pipe(upstream).pipe(client);
+  });
+  const listen = (on: number) =>
+    new Promise<void>((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(on, "localhost", () => {
+        server.off("error", reject);
+        resolve();
+      });
+    });
+  const cut = () =>
+    new Promise<void>((resolve) => {
+      server.close(() => resolve());
+      for (const socket of sockets) socket.destroy();
+    });
+  await listen(0);
+  const localPort = (server.address() as AddressInfo).port;
+  return {
+    url: `http://localhost:${localPort}`,
+    cut,
+    restore: () => listen(localPort),
+  };
 }

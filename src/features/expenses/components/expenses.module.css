@@ -299,6 +299,20 @@
   background: var(--surface);
   box-shadow: var(--shadow-md);
 }
+.removeForm[data-editable] {
+  display: grid;
+  gap: var(--space-3);
+  width: min(24rem, calc(100vw - 3rem));
+  max-height: min(65dvh, 32rem);
+  overflow-y: auto;
+}
+/* El panel flota: sin este hueco, el del último gasto acaba bajo la barra
+   inferior y no hay más página que desplazar. */
+@media (max-width: 850px) {
+  .list li:has(.remove[open] .removeForm[data-editable]) {
+    margin-bottom: min(65dvh, 32rem);
+  }
+}
 .row {
   display: flex;
   flex-wrap: wrap;
