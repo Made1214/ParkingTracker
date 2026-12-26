@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login, seed, upcomingEventPath } from "./helpers";
+import { login, openTunnel, seed, upcomingEventPath } from "./helpers";
 
 test("el manifest declara una app instalable", async ({ request }) => {
   const response = await request.get("/manifest.webmanifest");
@@ -28,15 +28,20 @@ test("el manifest declara una app instalable", async ({ request }) => {
 test("sin conexión se avisa, no se pierde lo escrito y hay pantalla propia", async ({
   page,
   context,
+  baseURL,
 }) => {
+  const tunnel = await openTunnel(baseURL!);
   await login(page, seed.member.email);
-  await page.goto(`${await upcomingEventPath(page)}?section=comentarios`);
+  await page.goto(
+    `${tunnel.url}${await upcomingEventPath(page)}?section=comentarios`,
+  );
   await page.evaluate(() => navigator.serviceWorker.ready);
   // La segunda carga ya pasa por el service worker.
   await page.reload();
   const composer = page.getByLabel("Escribe un comentario");
   await expect(composer).toBeVisible();
 
+  await tunnel.cut();
   await context.setOffline(true);
   await expect(
     page.getByText("Sin conexión. Lo que ves puede estar desactualizado."),
@@ -68,6 +73,8 @@ test("sin conexión se avisa, no se pierde lo escrito y hay pantalla propia", as
       `${path} no debería estar en caché`,
     ).toBe(true);
 
+  await tunnel.restore();
   await context.setOffline(false);
   await expect(composer).toBeVisible();
+  await tunnel.cut();
 });
