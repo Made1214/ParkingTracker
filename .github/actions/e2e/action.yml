@@ -37,7 +37,29 @@ runs:
         echo "NEXT_PUBLIC_SUPABASE_URL=$(grep '^API_URL=' supabase.env | cut -d= -f2- | tr -d '"')" >> "$GITHUB_ENV"
         echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(grep '^ANON_KEY=' supabase.env | cut -d= -f2- | tr -d '"')" >> "$GITHUB_ENV"
         rm supabase.env
+    # WebKit necesita 140 MB de paquetes de Ubuntu y su servidor a veces va muy
+    # lento. Se guardan junto al navegador en una carpeta que la caché puede leer.
+    - name: Preparar la caché del navegador
+      id: browser
+      shell: bash
+      run: |
+        mkdir -p "$HOME/apt-archives/partial"
+        echo "Dir::Cache::archives \"$HOME/apt-archives\";" | sudo tee /etc/apt/apt.conf.d/99-ci-archives
+        echo "prefix=browser-${{ inputs.browser }}-$(pnpm exec playwright --version | cut -d' ' -f2)-$ImageOS" >> "$GITHUB_OUTPUT"
+        echo "image=$ImageVersion" >> "$GITHUB_OUTPUT"
+    # La imagen del runner cambia cada semana o dos: la clave se renueva con ella
+    # y, mientras tanto, se parte de la caché anterior.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cache/ms-playwright
+          ~/apt-archives/*.deb
+        key: ${{ steps.browser.outputs.prefix }}-${{ steps.browser.outputs.image }}
+        restore-keys: ${{ steps.browser.outputs.prefix }}-
     - run: pnpm exec playwright install --with-deps ${{ inputs.browser }}
+      shell: bash
+    # Quita de la caché los paquetes que Ubuntu ya sustituyó por otra versión.
+    - run: sudo apt-get autoclean -y
       shell: bash
     - run: pnpm build
       shell: bash
