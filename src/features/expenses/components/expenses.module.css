@@ -430,7 +430,8 @@
   font-weight: var(--weight-bold);
 }
 .people li:not(:has(input:checked)) .personFace {
-  opacity: 0.55;
+  background: var(--surface-subtle);
+  color: var(--muted);
 }
 .share {
   flex: none;

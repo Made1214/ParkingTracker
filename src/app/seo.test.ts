@@ -4,7 +4,7 @@ vi.mock("@/shared/lib/env", () => ({
 }));
 import robots from "./robots";
 import sitemap from "./sitemap";
-import { contactEmail, publicRoutes } from "@/shared/lib/site";
+import { authMetadata, contactEmail, publicRoutes } from "@/shared/lib/site";
 
 describe("robots", () => {
   it("permite solo las páginas públicas y bloquea el contenido de los grupos", () => {
@@ -25,6 +25,21 @@ describe("sitemap", () => {
       "https://parking.example/privacy",
       "https://parking.example/terms",
     ]);
+  });
+});
+
+describe("authMetadata", () => {
+  it("anuncia la invitación sin revelar el código ni el grupo", () => {
+    const metadata = authMetadata("/join/DEV00001", "Iniciar sesión");
+    expect(metadata.openGraph).toMatchObject({
+      title: "Te invitaron a un grupo en Parking Tracker",
+    });
+    expect(JSON.stringify(metadata)).not.toContain("DEV00001");
+  });
+  it("usa el título normal para cualquier otro destino", () => {
+    expect(authMetadata("/groups", "Iniciar sesión")).toEqual({
+      title: "Iniciar sesión",
+    });
   });
 });
 

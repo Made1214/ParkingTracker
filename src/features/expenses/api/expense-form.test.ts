@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   amountToCents,
   equalShares,
+  fillRemaining,
   expenseError,
   formatMoney,
   parseExpenseForm,
@@ -179,5 +180,26 @@ describe("expenseError", () => {
       expenseError("23514", "expense shares must add up to the amount"),
     ).toContain("no suman");
     expect(expenseError("23514", "event is cancelled")).toContain("cancelada");
+  });
+});
+
+describe("fillRemaining", () => {
+  const share = (userId: string, cents: number) => ({ userId, cents });
+  it("reparte lo que falta entre quienes no tienen monto", () => {
+    expect(
+      fillRemaining(1000, [share("a", 500), share("b", 0), share("c", 0)]),
+    ).toEqual([share("a", 500), share("b", 250), share("c", 250)]);
+  });
+  it("si todos tienen monto, reparte la diferencia sin perder centavos", () => {
+    expect(fillRemaining(1001, [share("a", 400), share("b", 400)])).toEqual([
+      share("a", 501),
+      share("b", 500),
+    ]);
+  });
+  it("no toca nada si ya está completo, sobra o no hay nadie", () => {
+    const full = [share("a", 1000)];
+    expect(fillRemaining(1000, full)).toBe(full);
+    expect(fillRemaining(900, full)).toBe(full);
+    expect(fillRemaining(900, [])).toEqual([]);
   });
 });

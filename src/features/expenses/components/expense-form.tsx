@@ -3,11 +3,13 @@
 import { useRef, useState } from "react";
 import type { ActionState } from "@/shared/lib/forms";
 import { ActionForm } from "@/shared/ui/action-form";
+import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { createExpense, editExpense } from "../api/actions";
 import {
   categories,
   equalShares,
+  fillRemaining,
   formatMoney,
   toCents,
 } from "../api/expense-form";
@@ -20,12 +22,15 @@ export function ExpenseForm({
   eventId,
   userId,
   members,
+  attending = [],
   expense,
 }: {
   groupId: string;
   eventId: string;
   userId: string;
   members: { id: string; name: string }[];
+  /** Quienes confirmaron asistencia; si no hay nadie, entra todo el grupo. */
+  attending?: string[];
   expense?: {
     id: string;
     description: string;
@@ -42,7 +47,9 @@ export function ExpenseForm({
     expense ? "custom" : "equal",
   );
   const [selected, setSelected] = useState(
-    () => expense?.shares.map((s) => s.userId) ?? members.map((m) => m.id),
+    () =>
+      expense?.shares.map((s) => s.userId) ??
+      (attending.length ? attending : members.map((m) => m.id)),
   );
   const [payer, setPayer] = useState(expense?.paidBy ?? userId);
   const [custom, setCustom] = useState<Record<string, string>>(() =>
@@ -73,14 +80,30 @@ export function ExpenseForm({
       ? equalShares(total, selected, payer).map((s) => [s.userId, s.cents])
       : [],
   );
-  const customSum = selected.reduce(
-    (sum, id) => sum + (toCents(custom[id] ?? "") ?? 0),
-    0,
-  );
+  const shareOf = (id: string) => toCents(custom[id] ?? "") ?? 0;
+  const customSum = selected.reduce((sum, id) => sum + shareOf(id), 0);
+
+  const mismatch =
+    mode === "custom" &&
+    (customSum !== total || selected.some((id) => !shareOf(id)));
+
+  function splitRest() {
+    const filled = fillRemaining(
+      total,
+      selected.map((userId) => ({ userId, cents: shareOf(userId) })),
+    );
+    setCustom((current) => ({
+      ...current,
+      ...Object.fromEntries(
+        filled.map((s) => [s.userId, (s.cents / 100).toFixed(2)]),
+      ),
+    }));
+  }
 
   return (
     <ActionForm
       action={submit}
+      disabled={!selected.length || mismatch}
       label={expense ? "Guardar cambios" : "Guardar gasto"}
     >
       <input type="hidden" name="group_id" value={groupId} />
@@ -219,6 +242,11 @@ export function ExpenseForm({
                 customSum === total && total ? " ✓" : ""
               }`}
         </p>
+        {mode === "custom" && selected.length > 0 && customSum < total && (
+          <Button type="button" variant="outline" onClick={splitRest}>
+            Repartir lo que falta ({formatMoney(total - customSum)})
+          </Button>
+        )}
       </fieldset>
     </ActionForm>
   );

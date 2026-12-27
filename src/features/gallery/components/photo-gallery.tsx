@@ -94,6 +94,11 @@ export function PhotoGallery({
   const [, startTransition] = useTransition();
   const index = photos.findIndex((photo) => photo.id === openId);
   const current = index >= 0 ? photos[index] : null;
+  const neighbors = current
+    ? [1, -1].map(
+        (delta) => photos[(index + delta + photos.length) % photos.length],
+      )
+    : [];
   const src = (id: string) =>
     `/api/groups/${groupId}/events/${eventId}/photos/${id}`;
 
@@ -121,7 +126,8 @@ export function PhotoGallery({
     if (current && !element.open) {
       element.showModal();
       if (reducedMotion()) return;
-      const image = element.querySelector("img");
+      const image =
+        element.querySelector<HTMLImageElement>("img:not([hidden])");
       const grow = () =>
         gsap.fromTo(
           element,
@@ -158,7 +164,8 @@ export function PhotoGallery({
 
   // Al pasar de foto, la nueva entra desde el lado hacia el que se avanza.
   useLayoutEffect(() => {
-    const image = dialog.current?.querySelector("img");
+    const image =
+      dialog.current?.querySelector<HTMLImageElement>("img:not([hidden])");
     const delta = direction.current;
     direction.current = 0;
     if (!image || !delta || reducedMotion()) return;
@@ -375,12 +382,17 @@ export function PhotoGallery({
               swipeStart.current = null;
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              key={current.id}
-              src={src(current.id)}
-              alt={`Foto de ${current.author}`}
-            />
+            {/* Las vecinas se cargan ocultas. La ruta responde `no-store`, así que
+                solo sirve reutilizar el mismo <img> (por su key) al pasar. */}
+            {[...new Set([current, ...neighbors])].map((photo) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={photo.id}
+                src={src(photo.id)}
+                alt={`Foto de ${photo.author}`}
+                hidden={photo !== current}
+              />
+            ))}
             <figcaption>
               <span>
                 <strong>{current.author}</strong>

@@ -20,6 +20,9 @@ export default async function AppLayout({
   const shell = await getShellData();
   return (
     <div className="app-shell">
+      <a href="#main" className="skip-link">
+        Saltar al contenido
+      </a>
       {shell && (
         <Suspense>
           <AppSidebar
@@ -31,7 +34,7 @@ export default async function AppLayout({
         </Suspense>
       )}
       <div className="app-content">
-        <main id="main" className="app-main">
+        <main id="main" tabIndex={-1} className="app-main">
           {children}
         </main>
         <footer className="app-footer">

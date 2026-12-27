@@ -8,6 +8,15 @@ test("enlace de invitación → unirse → confirmar asistencia", async ({
   const invite = `/join/${seed.inviteCode}`;
   await page.goto(invite);
   await page.waitForURL((url) => url.pathname === "/login");
+  // Lo que muestra WhatsApp al compartir el enlace (E10.F3.T2).
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    "Te invitaron a un grupo en Parking Tracker",
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    /opengraph-image/,
+  );
   await register(page, invite);
 
   // Antes de aceptar se ve a qué grupo se entra (E3.F2.T1), y nada obliga a

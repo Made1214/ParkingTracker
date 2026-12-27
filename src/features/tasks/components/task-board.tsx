@@ -1,6 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef, useState } from "react";
+import {
+  Fragment,
+  useActionState,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import {
   Check,
   ChevronDown,
@@ -23,7 +30,7 @@ import type {
 } from "./task-types";
 import styles from "./tasks.module.css";
 
-type Filter = "all" | "open" | "done";
+type Filter = "all" | "mine" | "open" | "done";
 
 export function TaskBoard({
   groupId,
@@ -55,23 +62,35 @@ export function TaskBoard({
   const restoreAddFocus = useRef(false);
   const completed = tasks.filter((task) => task.status === "done").length;
   const open = tasks.length - completed;
+  const isMine = (assigneeId: string | null) =>
+    members.some((member) => member.isYou && member.id === assigneeId);
   const visible = tasks.filter((task) =>
     filter === "all"
       ? true
-      : filter === "done"
-        ? task.status === "done"
-        : task.status !== "done",
+      : filter === "mine"
+        ? isMine(task.assigneeId)
+        : filter === "done"
+          ? task.status === "done"
+          : task.status !== "done",
   );
+  const mine = tasks.filter((task) => isMine(task.assigneeId)).length;
+  // Las completadas van al final; el rótulo separa los dos grupos.
+  const firstDone =
+    filter === "all" || filter === "mine"
+      ? visible.find((task) => task.status === "done")?.id
+      : undefined;
   const filters: { value: Filter; label: string; count: number }[] = [
     { value: "all", label: "Todas", count: tasks.length },
+    { value: "mine", label: "Mis tareas", count: mine },
     { value: "open", label: "Por hacer", count: open },
     { value: "done", label: "Completadas", count: completed },
   ];
 
-  function onTaskSaved(status: TaskStatus, title: string) {
+  function onTaskSaved(status: TaskStatus, title: string, assigneeId: string) {
     const leavesFilter =
       (filter === "open" && status === "done") ||
-      (filter === "done" && status !== "done");
+      (filter === "done" && status !== "done") ||
+      (filter === "mine" && !isMine(assigneeId));
     // Keep keyboard focus in the list controls when a saved row is filtered out.
     if (leavesFilter) restoreFilterFocus.current = true;
     setAnnouncement(
@@ -186,18 +205,22 @@ export function TaskBoard({
       {visible.length > 0 ? (
         <ul className={styles.list} aria-label="Tareas del evento">
           {visible.map((task) => (
-            <TaskRow
-              key={task.id}
-              task={task}
-              members={members}
-              groupId={groupId}
-              eventId={eventId}
-              eventEndsAt={eventEndsAt}
-              action={(state, data) => runAction(updateAction, state, data)}
-              onPending={() => setPendingCount((count) => count + 1)}
-              onSaved={onTaskSaved}
-              readOnly={readOnly}
-            />
+            <Fragment key={task.id}>
+              {task.id === firstDone && (
+                <li className={styles.groupLabel}>Completadas</li>
+              )}
+              <TaskRow
+                task={task}
+                members={members}
+                groupId={groupId}
+                eventId={eventId}
+                eventEndsAt={eventEndsAt}
+                action={(state, data) => runAction(updateAction, state, data)}
+                onPending={() => setPendingCount((count) => count + 1)}
+                onSaved={onTaskSaved}
+                readOnly={readOnly}
+              />
+            </Fragment>
           ))}
         </ul>
       ) : (
@@ -214,7 +237,9 @@ export function TaskBoard({
               ? "Un buen plan se hace entre todos"
               : filter === "open"
                 ? "Todo listo para la salida"
-                : "Todavía no hay tareas completadas"}
+                : filter === "mine"
+                  ? "No tienes tareas a tu cargo"
+                  : "Todavía no hay tareas completadas"}
           </h3>
           <p>
             {tasks.length === 0
@@ -223,7 +248,9 @@ export function TaskBoard({
                 : "Añade la primera tarea y elige quién se encarga."
               : filter === "open"
                 ? "Ya resolvieron todas las tareas de este evento."
-                : "Las tareas que terminen aparecerán aquí."}
+                : filter === "mine"
+                  ? "Las que te asignen o reclames aparecerán aquí."
+                  : "Las tareas que terminen aparecerán aquí."}
           </p>
           {tasks.length > 0 && (
             <button

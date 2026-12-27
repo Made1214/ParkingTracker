@@ -30,7 +30,6 @@ export function formatMoney(cents: number) {
   return `${sign}$${(Math.abs(cents) / 100).toFixed(2)}`;
 }
 
-/** Reparte en partes iguales sin perder centavos: el resto va a los primeros. */
 /**
  * Reparte un monto en partes iguales sin perder centavos. Los centavos que
  * sobran van a quien pagó si participa (plan E8.F1: "el redondeo asigna el
@@ -52,6 +51,30 @@ export function equalShares(
   return people.map((userId, index) => ({
     userId,
     cents: base + (index < remainder ? 1 : 0),
+  }));
+}
+
+/**
+ * Reparte lo que falta por asignar entre quienes aún no tienen monto; si todos
+ * tienen uno, entre todos. Devuelve los montos en centavos de cada persona.
+ */
+export function fillRemaining(
+  totalCents: number,
+  shares: { userId: string; cents: number }[],
+) {
+  const missing =
+    totalCents - shares.reduce((sum, share) => sum + share.cents, 0);
+  if (missing <= 0 || !shares.length) return shares;
+  const empty = shares.filter((share) => !share.cents);
+  const extra = new Map(
+    equalShares(
+      missing,
+      (empty.length ? empty : shares).map((share) => share.userId),
+    ).map((share) => [share.userId, share.cents]),
+  );
+  return shares.map(({ userId, cents }) => ({
+    userId,
+    cents: cents + (extra.get(userId) ?? 0),
   }));
 }
 

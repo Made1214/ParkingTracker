@@ -286,7 +286,7 @@ RLS policy tests are the mechanism that holds down the PRD's #1 risk (§10.1). T
 
 The pgTAP mechanism that makes this work is impersonation inside a transaction — `set local role authenticated;` plus `set local request.jwt.claims = '{"sub":"<uuid>"}';` — which is what makes `auth.uid()` resolve to a test user. `VERIFY AT IMPLEMENTATION`: the exact claim-setting syntax for the current Supabase CLI version.
 
-`strict_tdd` is currently `false` only because no runner exists. Flip it to `true` and re-record in `sdd-init` once Vitest, Playwright, and pgTAP are installed.
+**`strict_tdd: true`** (recorded 26 Dec 2026). It was `false` only because no runner existed; Vitest, Playwright and pgTAP are now installed and run in CI on every PR. In practice: a change to business logic, a policy or an RPC ships with the test that fails without it, in the same PR. Purely visual changes are exempt and are covered by the E2E and axe suites.
 
 ---
 

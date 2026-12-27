@@ -55,7 +55,7 @@ export function TaskRow({
   eventEndsAt: string;
   action: TaskAction;
   onPending: () => void;
-  onSaved: (status: TaskStatus, title: string) => void;
+  onSaved: (status: TaskStatus, title: string, assigneeId: string) => void;
   readOnly: boolean;
 }) {
   const id = useId();
@@ -80,6 +80,7 @@ export function TaskRow({
         onSaved(
           data.get("status") as TaskStatus,
           String(data.get("title") ?? task.title),
+          String(data.get("assignee_id") ?? ""),
         );
       }
       return result;

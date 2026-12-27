@@ -24,4 +24,7 @@
 - [ ] `pnpm lint`
 - [ ] `pnpm test`
 - [ ] `pnpm format:check`
+- [ ] Acceptance criteria of the ClickUp task are met
+- [ ] No RLS regressions (`pnpm db:test` if the schema or a policy changed)
+- [ ] Screenshot attached if the UI changed
 - [ ] `PLAN.md` updated if a phase was completed or a decision was made

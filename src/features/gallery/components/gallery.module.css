@@ -259,3 +259,6 @@
     grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   }
 }
+.lightbox img[hidden] {
+  display: none;
+}

@@ -77,3 +77,30 @@ test("salda una cadena de tres personas con las transferencias sugeridas", async
   await debts.getByRole("button", { name: "Marcar saldado" }).click();
   await expect(page.getByText("Todo el mundo está a mano.")).toBeVisible();
 });
+
+test("el reparto personalizado no se guarda hasta que cuadra", async ({
+  page,
+}) => {
+  await login(page, seed.admin.email);
+  await fillNewEvent(page, `Reparto ${Date.now()}`, 100);
+  await page.getByRole("button", { name: "Publicar evento" }).click();
+  await page.waitForURL(/\/events\/[0-9a-f-]+/);
+  await page.goto(`${new URL(page.url()).pathname}?section=gastos`);
+  const save = page.getByRole("button", { name: "Guardar gasto" });
+  const form = page.locator("form").filter({ has: save });
+  await form.getByLabel("Descripción", { exact: true }).fill("Bote");
+  await form.getByLabel("Monto (USD)", { exact: true }).fill("30.00");
+  for (const box of await form.getByRole("checkbox").all()) await box.uncheck();
+  await expect(save).toBeDisabled();
+  await form.getByRole("checkbox", { name: /Tú/ }).check();
+  await form.getByRole("checkbox", { name: /Luis/ }).check();
+  await form.getByRole("radio", { name: "Personalizado" }).click();
+  await form.getByLabel("Monto de Tú").fill("10");
+  await expect(save).toBeDisabled();
+  await form
+    .getByRole("button", { name: "Repartir lo que falta ($20.00)" })
+    .click();
+  await expect(form.getByLabel(/Monto de Luis/)).toHaveValue("20.00");
+  await save.click();
+  await expect(page.getByLabel("Opciones de Bote")).toBeVisible();
+});

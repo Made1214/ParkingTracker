@@ -53,11 +53,16 @@ export async function EventScreen({
   comments?: string | string[];
   photos?: string | string[];
 }) {
-  const [{ event, groupName, organizer, user, canRespond, canManage }, live] =
-    await Promise.all([
-      getEvent(groupId, eventId),
-      getLivePoll(groupId, eventId),
-    ]);
+  const [
+    { event, groupName, organizer, user, canRespond, canManage },
+    live,
+    tasks,
+  ] = await Promise.all([
+    getEvent(groupId, eventId),
+    getLivePoll(groupId, eventId),
+    // El contador es un extra: si falla, la salida se muestra sin él.
+    getTaskProgress(groupId, eventId).catch(() => ({ done: 0, total: 0 })),
+  ]);
   const active =
     sections.find((item) => item.value === section)?.value ?? "plan";
   const eventUrl = `/groups/${groupId}/events/${eventId}`;
@@ -116,6 +121,7 @@ export async function EventScreen({
         active={active}
         eventUrl={eventUrl}
         pollCount={live.openCount}
+        openTasks={tasks.total - tasks.done}
         eventId={eventId}
         userId={user.id}
       />

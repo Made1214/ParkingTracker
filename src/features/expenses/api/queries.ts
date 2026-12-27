@@ -7,7 +7,7 @@ export async function getExpenses(groupId: string, eventId: string) {
   const { supabase, user } = await requireUser(
     `/groups/${groupId}/events/${eventId}`,
   );
-  const [members, expenses, balances, debts, event, summary] =
+  const [members, expenses, balances, debts, event, summary, attendance] =
     await Promise.all([
       supabase
         .from("group_members")
@@ -30,6 +30,12 @@ export async function getExpenses(groupId: string, eventId: string) {
         .eq("id", eventId)
         .single(),
       getExpenseSummary(groupId, eventId),
+      supabase
+        .from("event_attendance")
+        .select("user_id")
+        .eq("group_id", groupId)
+        .eq("event_id", eventId)
+        .eq("status", "going"),
     ]);
   if (
     members.error ||
@@ -65,6 +71,11 @@ export async function getExpenses(groupId: string, eventId: string) {
             ? 1
             : a.name.localeCompare(b.name),
       ),
+    // Quienes confirmaron: selección inicial del reparto (E8.F1.T2). Si la
+    // consulta falla, el formulario parte de todo el grupo.
+    attending: (attendance.data ?? [])
+      .map((row) => row.user_id)
+      .filter((id) => names.has(id)),
     totalCents: summary.totalCents,
     perPersonCents: summary.perPersonCents,
     count: summary.count,
