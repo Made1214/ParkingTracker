@@ -2,6 +2,7 @@
 import { useActionState, type ReactNode } from "react";
 import type { ActionState } from "@/shared/lib/forms";
 import { Button } from "./button";
+import { useKeepTypedValues } from "./use-keep-typed-values";
 export function ActionForm({
   action,
   children,
@@ -23,8 +24,10 @@ export function ActionForm({
   tone?: "outline" | "danger";
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  const form = useKeepTypedValues();
   return (
     <form
+      ref={form}
       action={formAction}
       className={className ?? "form-stack"}
       aria-busy={pending}
