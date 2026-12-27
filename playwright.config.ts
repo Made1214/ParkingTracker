@@ -22,7 +22,8 @@ export default defineConfig({
   use: {
     baseURL,
     locale: "es-PA",
-    trace: "retain-on-failure",
+    // Grabar todas las pruebas alarga mucho el CI: allí solo se graba el reintento.
+    trace: process.env.CI ? "on-first-retry" : "retain-on-failure",
   },
   projects: [
     {

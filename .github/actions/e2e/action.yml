@@ -1,0 +1,60 @@
+name: Pruebas E2E
+description: Base recién sembrada, app compilada y una parte de las pruebas de Playwright.
+inputs:
+  project:
+    description: Proyecto de playwright.config.ts
+    required: true
+  browser:
+    description: Navegador que se instala
+    required: true
+  part:
+    description: Nombre de la parte, para distinguir su informe
+    default: todas
+  args:
+    description: Argumentos de Playwright que eligen las pruebas de la parte
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      with:
+        version: 10
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    # Base desechable en Docker con todas las migraciones y el seed. Se omiten
+    # los servicios que la app no usa, para no descargar sus imágenes.
+    - run: pnpm db:start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
+      shell: bash
+    - name: Apuntar la app al Supabase local
+      # La clave anónima local es la de demostración pública de Supabase.
+      shell: bash
+      run: |
+        pnpm exec supabase status -o env > supabase.env
+        echo "NEXT_PUBLIC_SUPABASE_URL=$(grep '^API_URL=' supabase.env | cut -d= -f2- | tr -d '"')" >> "$GITHUB_ENV"
+        echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(grep '^ANON_KEY=' supabase.env | cut -d= -f2- | tr -d '"')" >> "$GITHUB_ENV"
+        rm supabase.env
+    - run: pnpm exec playwright install --with-deps ${{ inputs.browser }}
+      shell: bash
+    - run: pnpm build
+      shell: bash
+      env:
+        NEXT_PUBLIC_APP_URL: http://localhost:3000
+    - run: pnpm test:e2e --project=${{ inputs.project }} ${{ inputs.args }}
+      shell: bash
+      env:
+        NEXT_PUBLIC_APP_URL: http://localhost:3000
+    - if: failure()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: playwright-report-${{ inputs.project }}-${{ inputs.part }}
+        path: |
+          playwright-report/
+          test-results/
+        retention-days: 7
+    - if: always()
+      run: pnpm exec supabase stop --no-backup
+      shell: bash

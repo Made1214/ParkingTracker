@@ -73,40 +73,58 @@ jobs:
         include:
           - { project: chromium, browser: chromium }
           - { project: firefox, browser: firefox }
-          - { project: webkit, browser: webkit }
           - { project: android, browser: chromium }
-          - { project: ios, browser: webkit }
-    env:
-      NEXT_PUBLIC_APP_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: ./.github/actions/e2e
         with:
-          version: 10
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+          project: ${{ matrix.project }}
+          browser: ${{ matrix.browser }}
+
+  # WebKit es el doble de lento: se reparte para que el CI baje de 5 minutos.
+  e2e-webkit-parts:
+    name: E2E ${{ matrix.project }} · ${{ matrix.part.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [webkit, ios]
+        # Accesibilidad concentra un tercio del tiempo. El resto se define por
+        # exclusión, así que una prueba nueva siempre cae en alguna parte.
+        # `--fully-parallel` corta por prueba y no por archivo; cada parte sigue
+        # usando un único worker.
+        part:
+          - { name: accesibilidad, args: "--grep accesibilidad" }
+          - {
+              name: flujos-1,
+              args: "--grep-invert accesibilidad --fully-parallel --shard=1/2",
+            }
+          - {
+              name: flujos-2,
+              args: "--grep-invert accesibilidad --fully-parallel --shard=2/2",
+            }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: ./.github/actions/e2e
         with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # Base desechable en Docker con todas las migraciones y el seed.
-      - run: pnpm db:start
-      - name: Apuntar la app al Supabase local
-        # La clave anónima local es la de demostración pública de Supabase.
-        run: |
-          pnpm exec supabase status -o env > supabase.env
-          echo "NEXT_PUBLIC_SUPABASE_URL=$(grep '^API_URL=' supabase.env | cut -d= -f2- | tr -d '"')" >> "$GITHUB_ENV"
-          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(grep '^ANON_KEY=' supabase.env | cut -d= -f2- | tr -d '"')" >> "$GITHUB_ENV"
-          rm supabase.env
-      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
-      - run: pnpm build
-      - run: pnpm test:e2e --project=${{ matrix.project }}
-      - if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: playwright-report-${{ matrix.project }}
-          path: |
-            playwright-report/
-            test-results/
-          retention-days: 7
-      - if: always()
-        run: pnpm exec supabase stop --no-backup
+          project: ${{ matrix.project }}
+          browser: webkit
+          part: ${{ matrix.part.name }}
+          args: ${{ matrix.part.args }}
+
+  # Conserva los nombres que exige la regla de `main`. `always()` es necesario:
+  # un job omitido contaría como aprobado aunque alguna parte hubiera fallado.
+  e2e-webkit:
+    name: Pruebas E2E (${{ matrix.project }})
+    needs: e2e-webkit-parts
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [webkit, ios]
+    steps:
+      - name: Exigir que pasen todas las partes de WebKit e iOS
+        run: test "${{ needs.e2e-webkit-parts.result }}" = success
