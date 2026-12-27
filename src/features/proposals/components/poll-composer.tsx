@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
+import { useKeepTypedValues } from "@/shared/ui/use-keep-typed-values";
 import type { ActionState } from "@/shared/lib/forms";
 import { createPoll } from "../api/actions";
 import styles from "./decisions.module.css";
@@ -26,6 +27,7 @@ export function PollComposer({
   standalone?: boolean;
 }) {
   const id = useId();
+  const form = useKeepTypedValues();
   const [expanded, setExpanded] = useState(standalone);
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState([
@@ -95,6 +97,7 @@ export function PollComposer({
       )}
       {expanded && (
         <form
+          ref={form}
           id={id}
           action={formAction}
           className={styles.pollComposer}

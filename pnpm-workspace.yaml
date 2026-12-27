@@ -1,0 +1,5 @@
+# Aquí y no en `package.json`: pnpm 11 y posteriores ignoran el campo `pnpm`, y
+# Dependabot usa la última versión. Sin esto borra los `overrides` del lockfile
+# y el CI rechaza sus PR.
+overrides:
+  "cross-spawn@^7": "^7.1.1"
