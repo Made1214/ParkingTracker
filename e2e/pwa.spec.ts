@@ -78,3 +78,26 @@ test("sin conexión se avisa, no se pierde lo escrito y hay pantalla propia", as
   await expect(composer).toBeVisible();
   await tunnel.cut();
 });
+
+test("el aviso de instalación se aparta al escribir", async ({
+  page,
+  isMobile,
+  browserName,
+}) => {
+  test.skip(
+    !isMobile || browserName !== "webkit",
+    "Los pasos manuales de instalación solo se ofrecen en iOS",
+  );
+  await login(page, seed.member.email);
+  // Se ofrece desde la segunda salida abierta: esta ya no es la primera.
+  await page.addInitScript(() =>
+    localStorage.setItem("pt-install-prompt", JSON.stringify({ views: 1 })),
+  );
+  await page.goto(`${await upcomingEventPath(page)}?section=comentarios`);
+  const prompt = page.getByRole("complementary", {
+    name: "Lleva tus planes en el bolsillo",
+  });
+  await expect(prompt).toBeVisible();
+  await page.getByLabel("Escribe un comentario").focus();
+  await expect(prompt).toHaveCount(0);
+});
