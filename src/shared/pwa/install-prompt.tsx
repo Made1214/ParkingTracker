@@ -37,11 +37,18 @@ function write(memory: Memory) {
   }
 }
 
+/** Campos en los que la persona escribe o elige algo. */
+const isField = (target: EventTarget | null) =>
+  target instanceof Element &&
+  target.matches("input, textarea, select, [contenteditable='true']");
+
 /**
  * Invitación a instalar la app. Nunca aparece en la primera carga ni en el
  * enlace de invitación: solo dentro de una salida, cuando ya se abrieron dos, y
  * como mucho dos veces (con 14 días de pausa). Desde el perfil siempre se puede
- * volver a instalar.
+ * volver a instalar. Tampoco aparece mientras se escribe, y se aparta (sin
+ * contar como rechazo) al enfocar un campo: en el teléfono taparía el botón de
+ * enviar.
  */
 export function InstallPrompt() {
   const pathname = usePathname();
@@ -56,13 +63,21 @@ export function InstallPrompt() {
     const timer = window.setTimeout(
       () =>
         setEligible(
-          memory.views >= MIN_EVENT_VIEWS &&
+          !isField(document.activeElement) &&
+            memory.views >= MIN_EVENT_VIEWS &&
             memory.dismissals < MAX_DISMISSALS &&
             Date.now() - memory.dismissedAt > COOLDOWN_MS,
         ),
       1500,
     );
-    return () => window.clearTimeout(timer);
+    const stepAside = (event: FocusEvent) => {
+      if (isField(event.target)) setEligible(false);
+    };
+    document.addEventListener("focusin", stepAside);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("focusin", stepAside);
+    };
   }, [pathname]);
 
   const visible =

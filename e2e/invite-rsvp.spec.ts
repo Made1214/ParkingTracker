@@ -37,6 +37,8 @@ test("enlace de invitación → unirse → confirmar asistencia", async ({
   const going = page.getByRole("button", { name: "Voy", exact: true });
   await going.click();
   await expect(going).toHaveAttribute("aria-pressed", "true");
+  // Se marca al instante; los botones se reactivan cuando el servidor responde.
+  await expect(going).toBeEnabled();
 
   // La respuesta se guardó en el servidor, no solo en pantalla.
   await page.reload();
